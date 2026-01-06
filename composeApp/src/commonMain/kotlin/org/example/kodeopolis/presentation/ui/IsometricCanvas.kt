@@ -1,3 +1,5 @@
+@file:Suppress("CAST_NEVER_SUCCEEDS")
+
 package org.example.kodeopolis.presentation.ui
 
 import androidx.compose.foundation.Canvas

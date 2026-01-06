@@ -19,10 +19,14 @@ import compose.icons.SimpleIcons
 import compose.icons.feathericons.FilePlus
 import compose.icons.feathericons.RefreshCcw
 import compose.icons.feathericons.RefreshCw
+import org.example.kodeopolis.domain.model.Building
 import org.example.kodeopolis.presentation.CityUiState
 import org.example.kodeopolis.presentation.ui.IsometricCanvas
 import org.example.kodeopolis.ui.components.CityOverlay
+import org.example.kodeopolis.ui.components.HudOverlay
 import org.example.kodeopolis.ui.theme.CityColor
+import org.example.kodeopolis.ui.theme.CyberpunkColors
+import org.example.kodeopolis.ui.theme.KodeopolisTheme
 
 //Platform Specific
 expect class FilePickerFactory {
@@ -34,60 +38,44 @@ expect class FilePickerFactory {
 fun CityScreen(filePicker: FilePickerFactory){
     val viewModel= viewModel { CityViewModel() }
     val state by viewModel.uiState.collectAsState()
-    Scaffold(
-        containerColor = CityColor.Background,
-        floatingActionButton = {
-            Column {
-                FloatingActionButton(
-                    onClick = {viewModel.refresh()},
-                    containerColor = CityColor.DistrictFill,
-                    contentColor = Color.White,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                ){
-                    Icon(FeatherIcons.RefreshCcw,"Reload")
-                }
+    KodeopolisTheme{
+        Scaffold(
+            floatingActionButton = {
                 FloatingActionButton(
                     onClick = {
                         filePicker.pickDirectory { viewModel.loadProject(it) }
                     },
-                    containerColor = CityColor.SelectionOutline
-                ){
+                    containerColor = CyberpunkColors.NeonBlue,
+                    contentColor = CyberpunkColors.Background
+                ) {
                     Icon(FeatherIcons.FilePlus, "Add Folder")
                 }
             }
-        }
-    ){
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(it)
-        ){
-            when(val s=state){
-                is CityUiState.Loading ->{
-                    CircularProgressIndicator(
-                        color = CityColor.SelectionOutline,
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
-                is CityUiState.Success ->{
-                    IsometricCanvas(
-                        rootDistrict = s.city,
-                        selectedId = s.selectedNode?.id?.value,
-                        onSelect = {id->viewModel.onNodeSelected(id)}
-                    )
-                    CityOverlay(
-                        selectedNode = s.selectedNode,
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(24.dp)
-                    )
-                    Text(
-                        text = "KODEOPOLIS // VISUALIZER",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White.copy(alpha = 0.3f),
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(16.dp)
-                    )
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(it)
+            ) {
+                when (val s = state) {
+                    is CityUiState.Loading -> {
+                        CircularProgressIndicator(
+                            color = CyberpunkColors.NeonBlue,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
+
+                    is CityUiState.Success -> {
+                        IsometricCanvas(
+                            rootDistrict = s.city,
+                            selectedId = s.selectedNode?.id?.value,
+                            onSelect = { id -> viewModel.onNodeSelected(id) }
+                        )
+                        HudOverlay(
+                            selectedBuilding = s.selectedNode as? Building,
+                            modifier = Modifier.align(Alignment.BottomStart).padding(20.dp)
+                        )
+                    }
                 }
             }
         }
