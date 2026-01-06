@@ -2,12 +2,16 @@ package org.example.kodeopolis.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.example.kodeopolis.algorithm.CityLayoutEngine
+import org.example.kodeopolis.di.RepositoryProvider
 import org.example.kodeopolis.domain.model.CityNode
 import org.example.kodeopolis.domain.model.District
+import org.example.kodeopolis.ui.CityScreen
 
 sealed interface CityUiState{
     data object Loading: CityUiState
@@ -17,15 +21,26 @@ sealed interface CityUiState{
 class CityViewModel: ViewModel(){
     private val _uiState= MutableStateFlow<CityUiState>(CityUiState.Loading)
     val uiState=_uiState
+    private val repository= RepositoryProvider.getCodeRepository()
+    private var currPath=""
     init {
-        loadCity()
+        loadProject(currPath)
     }
-    private fun loadCity(){
+    fun loadProject(path:String){
+        currPath=path
+        _uiState.value= CityUiState.Loading
         viewModelScope.launch {
-            val city=CityLayoutEngine.generateCity(250)
+            val city= withContext(Dispatchers.Default){
+                repository.analyzeProject(path)
+            }
             _uiState.value=CityUiState.Success(city)
         }
     }
+
+    fun refresh(){
+        loadProject(currPath)
+    }
+
     fun onNodeSelected(nodeId:String?){
         _uiState.update {
             if(it is CityUiState.Success){

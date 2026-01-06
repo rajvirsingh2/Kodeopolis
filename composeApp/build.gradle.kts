@@ -19,7 +19,6 @@ kotlin {
         androidResources{
             enable=true
         }
-        withJava() // enable java compilation support
         withHostTestBuilder {}.configure {}
         withDeviceTestBuilder {
             sourceSetTreeName = "test"
@@ -56,6 +55,7 @@ kotlin {
         androidMain.dependencies {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.material.icons.extended)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -70,9 +70,10 @@ kotlin {
             implementation(libs.koin.compose)
             implementation(libs.koin.core)
             implementation(libs.okio)
-            implementation(libs.compose.ui)
-            implementation(libs.compose.material3)
-            implementation(libs.compose.foundation)
+            implementation(libs.composeIcons.simpleIcons)
+            implementation(libs.composeIcons.tablerIcons)
+            implementation(libs.composeIcons.weatherIcons)
+            implementation(libs.composeIcons.feather)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -81,11 +82,6 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutinesSwing)
         }
-    }
-}
-androidComponents{
-    onVariants{
-        val artificats=it.artifacts
     }
 }
 
