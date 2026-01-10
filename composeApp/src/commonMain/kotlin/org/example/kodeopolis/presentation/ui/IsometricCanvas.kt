@@ -1,4 +1,4 @@
-@file:Suppress("CAST_NEVER_SUCCEEDS")
+@file:Suppress("CAST_NEVER_SUCCEEDS", "EQUALITY_NOT_APPLICABLE_WARNING")
 
 package org.example.kodeopolis.presentation.ui
 
@@ -68,7 +68,7 @@ fun IsometricCanvas(
                     val clicked = render.asReversed().find { building ->
                         building.hitTest(worldPoint, projector)
                     }
-                    onSelect(clicked as String)
+                    onSelect(clicked as? String)
                 }
             }
     ){
@@ -88,19 +88,19 @@ fun IsometricCanvas(
     }
 }
 
-private fun hitTest(
-    screenPos: Offset,
-    pan: Offset,
-    zoom: Float,
-    center: Offset,
-    projector: IsometricProjector,
-    buildings: List<Building>
-): Building?{
-    val localX = (screenPos.x - center.x - pan.x) / zoom
-    val localY = (screenPos.y - center.y - pan.y) / zoom
-    val gridPt = projector.unproject(localX, localY)
-
-    return buildings.findLast {
-        it.position.x == gridPt.x && it.position.y == gridPt.y
-    }
-}
+//private fun hitTest(
+//    screenPos: Offset,
+//    pan: Offset,
+//    zoom: Float,
+//    center: Offset,
+//    projector: IsometricProjector,
+//    buildings: List<Building>
+//): Building?{
+//    val localX = (screenPos.x - center.x - pan.x) / zoom
+//    val localY = (screenPos.y - center.y - pan.y) / zoom
+//    val gridPt = projector.unproject(localX, localY)
+//
+//    return buildings.findLast {
+//        it.position.x == gridPt.x && it.position.y == gridPt.y
+//    }
+//}

@@ -4,14 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.example.kodeopolis.algorithm.CityLayoutEngine
 import org.example.kodeopolis.di.RepositoryProvider
 import org.example.kodeopolis.domain.model.CityNode
 import org.example.kodeopolis.domain.model.District
-import org.example.kodeopolis.ui.CityScreen
 
 sealed interface CityUiState{
     data object Loading: CityUiState
@@ -20,9 +19,12 @@ sealed interface CityUiState{
 
 class CityViewModel: ViewModel(){
     private val _uiState= MutableStateFlow<CityUiState>(CityUiState.Loading)
-    val uiState=_uiState
+    val uiState=_uiState.asStateFlow()
     private val repository= RepositoryProvider.getCodeRepository()
+    private var fullCity: District? = null
     private var currPath=""
+    private val _searchQuery=MutableStateFlow("")
+    val searchQuery=_searchQuery.asStateFlow()
     init {
         loadProject(currPath)
     }
@@ -33,23 +35,19 @@ class CityViewModel: ViewModel(){
             val city= withContext(Dispatchers.Default){
                 repository.analyzeProject(path)
             }
+            fullCity=city
             _uiState.value=CityUiState.Success(city)
         }
     }
 
     fun refresh(){
-        loadProject(currPath)
+        fullCity?.let { loadProject(it.id.value) }
     }
 
     fun onNodeSelected(nodeId:String?){
-        _uiState.update {
-            if(it is CityUiState.Success){
-                val node = if(nodeId==null) null else findNode(it.city,nodeId)
-                it.copy(selectedNode = node)
-            }else{
-                it
-            }
-        }
+        val currCity=fullCity?:return
+        val node=if(nodeId==null) null else findNode(currCity,nodeId)
+        _uiState.value= CityUiState.Success(currCity,node)
     }
 
     private fun findNode(root: District, id:String):CityNode?{
@@ -62,5 +60,29 @@ class CityViewModel: ViewModel(){
             }
         }
         return null
+    }
+
+    //Filter City based on search query
+    fun onSearchQueryChanged(query: String){
+        _searchQuery.value=query
+        val currCity=fullCity?:return
+        if(query.isBlank()){
+            _uiState.value= CityUiState.Success(currCity, null)
+            return
+        }
+        val matches=findMatch(currCity, query.lowercase())
+        val firstMatch=matches.firstOrNull()
+        _uiState.value= CityUiState.Success(currCity, firstMatch)
+    }
+
+    private fun findMatch(node: CityNode, query: String): List<CityNode>{
+        val res=mutableListOf<CityNode>()
+        if(node.name.lowercase().contains(query)){
+            res.add(node)
+        }
+        if(node is District){
+            node.children.forEach { res.addAll(findMatch(it,query)) }
+        }
+        return res
     }
 }

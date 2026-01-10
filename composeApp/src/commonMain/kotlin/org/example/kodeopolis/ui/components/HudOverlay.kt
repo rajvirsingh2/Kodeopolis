@@ -57,8 +57,8 @@ fun HudOverlay(
                         maxLines = 2
                     )
                     Spacer(Modifier.height(12.dp))
-                    HudRow("METRIC_LOC", it.complexity.toString())
-                    HudRow("METRIC_HGT", it.complexity.toString())
+                    HudRow("METRIC_LOC", it.metrics)
+                    HudRow("METRIC_HGT", it.metrics)
                     HudRow("GRID_POS", "[${it.position.x}, ${it.position.y}]")
                 }
             }
