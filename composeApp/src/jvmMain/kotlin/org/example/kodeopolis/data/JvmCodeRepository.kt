@@ -6,13 +6,11 @@ import org.example.kodeopolis.domain.model.Building
 import org.example.kodeopolis.domain.model.CityNode
 import org.example.kodeopolis.domain.model.Dimensions
 import org.example.kodeopolis.domain.model.District
-import org.example.kodeopolis.domain.model.GridPoint
 import org.example.kodeopolis.domain.model.NodeId
 import org.example.kodeopolis.domain.model.Point2D
 import org.example.kodeopolis.domain.repository.CodeRepository
 import java.io.File
 import kotlin.math.log2
-import kotlin.math.sqrt
 
 class JvmCodeRepository: CodeRepository {
     override suspend fun analyzeProject(path: String): District {
